@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI for Product Managers · Day 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/am-consultingai/am-assets@v3/brand.css">
+<link rel="icon" href="https://cdn.jsdelivr.net/gh/am-consultingai/am-assets@v3/logo/favicon/favicon.svg" type="image/svg+xml">
+<style>
+/* brand.css carries the tokens and fonts; this file adds the deck layout only.
+   One colour + one icon per step of the PM loop, used on every slide. */
+:root{--disc:#fbbf24;--def:#22d3ee;--brk:#a78bfa;--seq:#f472b6;--meas:#34d399;--ctx:#60a5fa;
+  --red:#f87171;--green:#34d399;--cardb:#111a2c}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--deep)}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;background:var(--bg);overflow:hidden;
+  transform:translate(-50%,-50%) scale(var(--scale,1))}
+.progress{position:absolute;left:0;top:0;height:5px;background:var(--grad);transition:width .4s ease;z-index:5}
+
+/* ── slide frame ── */
+.slide{line-height:1.3;position:absolute;inset:0;display:flex;flex-direction:column;padding:48px 96px 0;
+  opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s}
+.slide.on{opacity:1;visibility:visible;transition:opacity .45s ease}
+.top{display:flex;align-items:center;gap:28px;height:56px;flex:none}
+.top img{height:48px;width:auto}
+.steps{display:flex;margin-left:auto;align-items:center}
+.steps .st{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 8px;border-radius:12px;background:#121a2b;opacity:.38;
+  font-family:var(--mono);font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--s3)}
+.steps .st svg{width:28px;height:28px;flex:none}
+.steps .ln{width:22px;height:3px;background:#26324a;flex:none}
+.steps .st.on{opacity:1;background:var(--cardb);color:var(--ink);box-shadow:0 0 0 3px var(--c),0 0 24px var(--c)}
+.sect{font-family:var(--mono);font-size:22px;letter-spacing:.1em;text-transform:uppercase;color:var(--s3);display:flex;align-items:center}
+.sect .n{color:var(--s4);margin-left:20px;padding-left:20px;border-left:1px solid var(--line)}
+.slide h2{font-size:64px;line-height:1.1;margin:34px 0 0;max-width:1720px;color:var(--ink)}
+.body{flex:1;min-height:0;margin:30px 0;position:relative;display:flex;flex-direction:column;justify-content:center;gap:30px}
+.q{flex:none;margin:0 -96px;padding:24px 96px 30px;border-top:1px solid var(--line);background:var(--deep);display:flex;align-items:center;gap:26px}
+.q .qm{flex:none;width:56px;height:56px;border-radius:50%;border:2px solid var(--cyan);color:var(--cyan);display:grid;place-items:center;
+  font-family:var(--display);font-weight:700;font-size:30px}
+.q q{quotes:none;font-family:var(--display);font-size:38px;font-weight:500;color:var(--ink);line-height:1.25}
+
+/* ── type and atoms ── */
+.kw{font-family:var(--mono);font-size:24px;letter-spacing:.12em;text-transform:uppercase;color:var(--s4)}
+.say{font-family:var(--display);font-size:42px;font-weight:600;color:var(--ink);line-height:1.2}
+.lbl{font-size:30px;color:var(--s2);line-height:1.35}
+.src{font-size:20px;color:var(--s4)}
+.big{font-family:var(--display);font-weight:700;font-size:130px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid rgba(148,163,184,.22);border-radius:22px;padding:30px 34px}
+.row{display:flex;gap:32px;align-items:stretch} .row>*{flex:1;min-width:0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:22px}
+.mono{font-family:var(--mono)}
+.disc{color:var(--disc)!important}.def{color:var(--def)!important}.brk{color:var(--brk)!important}
+.seq{color:var(--seq)!important}.meas{color:var(--meas)!important}.ctx{color:var(--ctx)!important}
+.red{color:var(--red)!important}.green{color:var(--green)!important}.ink{color:var(--ink)!important}.dim{color:var(--s4)!important}
+
+/* a tile with a coloured top edge, one per concept */
+.tile{display:flex;flex-direction:column;gap:16px;padding:30px 30px 28px;border-radius:22px;background:var(--card);
+  border:1px solid rgba(148,163,184,.2);border-top:5px solid var(--c,var(--cyan))}
+.tile .ic{width:68px;height:68px}
+.tile h3{font-size:36px;color:var(--ink)}
+.tile p{font-size:27px;color:var(--s3);margin:0;line-height:1.3}
+
+/* ── motion ── */
+.slide [data-a]{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease;transition-delay:calc(var(--i,0) * 140ms + 150ms)}
+.slide.on [data-a]{opacity:1;transform:none}
+.static .slide,.static [data-a],.static .progress{transition:none!important}
+
+/* ── cover and section covers ── */
+.open{justify-content:center;padding-top:0}
+.open .body{flex:none;margin:0;justify-content:flex-start}
+.open .spacer{flex:1}
+.open .logos{display:flex;align-items:center;gap:40px;margin-bottom:44px}
+.open .logos img{height:96px;width:auto}
+.open .logos .att{height:70px;background:#fff;border-radius:14px;padding:10px 18px}
+.open h1{font-size:120px;line-height:1.02;letter-spacing:-.035em;max-width:1400px}
+.open .subt{font-family:var(--display);font-size:46px;font-weight:500;color:var(--s2);margin-top:26px;max-width:1300px;line-height:1.25}
+.open .meta{font-size:30px;color:var(--s3);margin-top:36px;padding-top:24px;border-top:1px solid var(--line);max-width:1300px}
+.tags{display:flex;gap:18px;flex-wrap:wrap;margin-top:40px}
+.tag{display:inline-flex;align-items:center;gap:12px;font-family:var(--display);font-weight:600;font-size:28px;padding:12px 20px;
+  border-radius:14px;background:var(--card);border:1px solid var(--c)}
+.tag svg{width:36px;height:36px}
+.cover .body{justify-content:center}
+.cover .kicker{font-family:var(--mono);font-size:30px;letter-spacing:.2em;text-transform:uppercase;color:var(--c)}
+.cover h1{font-size:112px;line-height:1.02;letter-spacing:-.03em;margin:18px 0 0;display:flex;align-items:center;gap:34px}
+.cover h1 svg{width:130px;height:130px;flex:none}
+.cover .subt{font-family:var(--display);font-size:46px;font-weight:500;color:var(--s2);margin-top:26px;max-width:1500px;line-height:1.25}
+.cover .when{font-family:var(--mono);font-size:28px;color:var(--s4);margin-top:30px}
+
+/* ── lab slides ── */
+.lab{display:grid;grid-template-columns:400px 1fr;gap:60px;align-items:center}
+.lab .badge{display:flex;flex-direction:column;align-items:center;gap:20px;padding:46px 30px;border-radius:30px;
+  background:radial-gradient(circle at 50% 30%,rgba(34,211,238,.16),var(--card) 70%);border:2px solid var(--c,var(--cyan))}
+.lab .badge svg{width:140px;height:140px}
+.lab .badge .k{font-family:var(--mono);font-size:26px;letter-spacing:.2em;color:var(--c,var(--cyan))}
+.lab .badge .min{font-family:var(--display);font-size:46px;font-weight:700;color:var(--ink)}
+.lab .badge .out{font-family:var(--mono);font-size:22px;color:var(--s3);text-align:center}
+.steplist{display:flex;flex-direction:column;gap:22px}
+.steplist div{display:flex;align-items:center;gap:22px;font-size:33px;color:var(--ink);line-height:1.25}
+.steplist b{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--cardb);
+  border:2px solid var(--c,var(--cyan));font-family:var(--display);font-size:26px;color:var(--ink)}
+
+/* ── chains, files, code ── */
+.chain{display:flex;align-items:stretch;gap:0}
+.chain .lnk{flex:1;display:flex;flex-direction:column;gap:12px;padding:26px 22px;border-radius:20px;background:var(--card);
+  border:1px solid rgba(148,163,184,.2);border-top:5px solid var(--c)}
+.chain .lnk .kw{color:var(--c)}
+.chain .lnk b{font-family:var(--display);font-size:32px;color:var(--ink)}
+.chain .lnk span{font-size:24px;color:var(--s3)}
+.chain .ar{flex:none;width:70px;display:grid;place-items:center;font-size:40px;color:var(--s4)}
+.chain .ar small{display:block;font-size:18px;font-family:var(--mono);color:var(--green);margin-top:4px;text-align:center}
+.code{font-family:var(--mono);font-size:27px;line-height:1.55;color:#cfe8ff;background:#08101d;border:1px solid rgba(148,163,184,.25);
+  border-radius:20px;padding:28px 34px;white-space:pre}
+.code .c{color:var(--s4)} .code .h{color:var(--cyan)} .code .f{color:var(--disc)}
+.pr{font-family:var(--display);font-size:36px;line-height:1.6;color:var(--ink)}
+.pr span{padding:2px 10px;border-radius:10px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.p-goal{background:rgba(34,211,238,.16);border-bottom:3px solid var(--def)}
+.p-ctx{background:rgba(96,165,250,.18);border-bottom:3px solid var(--ctx)}
+.p-lim{background:rgba(244,114,182,.16);border-bottom:3px solid var(--seq)}
+.p-fmt{background:rgba(167,139,250,.18);border-bottom:3px solid var(--brk)}
+.legend{display:flex;gap:22px;flex-wrap:wrap}
+.legend span{font-family:var(--mono);font-size:22px;letter-spacing:.08em;text-transform:uppercase;padding:8px 16px;border-radius:10px}
+
+/* ── bars and tree ── */
+.bars{display:flex;flex-direction:column;gap:26px}
+.bar{display:grid;grid-template-columns:330px 1fr 150px;align-items:center;gap:24px}
+.bar .n{font-family:var(--display);font-size:34px;font-weight:600;color:var(--ink)}
+.bar .t{height:56px;border-radius:12px;background:#121a2b;overflow:hidden}
+.bar .t i{display:block;height:100%;width:var(--w);background:var(--c);border-radius:12px}
+.bar .v{font-family:var(--display);font-size:46px;font-weight:700;text-align:right}
+.tree{display:flex;flex-direction:column;gap:18px}
+.tree .lvl{display:grid;gap:18px}
+.node{border-radius:16px;padding:16px 20px;background:var(--card);border:1px solid rgba(148,163,184,.22);font-size:25px;color:var(--ink);line-height:1.25}
+.node .kw{font-size:18px;display:block;margin-bottom:6px}
+.node.out{border-top:5px solid var(--meas);font-family:var(--display);font-size:32px;text-align:center}
+.node.opp{border-top:5px solid var(--disc)}
+.node.sol{border-top:5px solid var(--def)}
+.node.tst{border-top:5px solid var(--brk)}
+.node.no{border:2px dashed var(--red);color:var(--s3)}
+.dec{display:inline-block;margin-top:10px;font-family:var(--mono);font-size:20px;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;border-radius:10px;background:#121a2b;color:var(--c)}
+.quote{font-family:var(--display);font-size:46px;font-weight:600;color:var(--ink);line-height:1.2}
+.cut{display:flex;flex-direction:column;gap:14px}
+.cut div{display:flex;gap:16px;align-items:baseline;font-size:31px;color:var(--ink);line-height:1.3}
+.lchips{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.lchip{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:12px;background:#fff;color:#1f2937;font-size:22px;font-weight:600;font-family:var(--sans)}
+.lchip img{height:30px;width:auto}
+.person{display:flex;align-items:center;gap:26px}
+.person img{width:150px;height:150px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:4px solid var(--c,var(--cyan));flex:none;background:#fff}
+.person .nm{font-family:var(--display);font-size:38px;font-weight:700;color:var(--ink)}
+.person .rl{font-size:24px;color:var(--s3);margin-top:4px}
+.person .credit{font-size:15px;color:var(--s4);margin-top:8px}
+.emo{font-size:62px;line-height:1}
+.inl{height:46px;width:46px;object-fit:contain;background:#fff;border-radius:12px;padding:6px;flex:none}
+.app{display:flex;align-items:center;gap:16px;padding:14px 18px;border-radius:16px;background:var(--card);border:1px solid rgba(148,163,184,.2);font-size:27px;color:var(--ink)}
+.app .lg{width:62px;height:62px;border-radius:16px;background:#fff;display:grid;place-items:center;flex:none;font-size:36px}
+.app .lg img{width:42px;height:42px}
+.flow{display:grid;grid-template-columns:1.25fr 70px 1fr 70px 1fr 70px 1.1fr;align-items:center}
+.flow .arr{font-size:46px;color:var(--s4);text-align:center}
+.hub{display:flex;flex-direction:column;align-items:center;gap:16px;padding:30px 20px;border-radius:24px;background:var(--card);border:2px solid var(--c);text-align:center}
+.hub .lg{width:110px;height:110px;border-radius:26px;background:#fff;display:grid;place-items:center;font-size:64px}
+.hub .lg img{width:76px;height:76px}
+.hub b{font-family:var(--display);font-size:32px;color:var(--ink)}
+.hub span{font-size:23px;color:var(--s3)}
+.cut div::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;background:var(--c,var(--cyan));transform:translateY(-4px)}
+
+.ico{width:64px;height:64px;flex:none;display:inline-block;vertical-align:middle}
+.ib{width:88px;height:88px;border-radius:24px;display:grid;place-items:center;flex:none;
+  background:color-mix(in srgb,var(--c,var(--cyan)) 15%,#0d1321);border:1px solid color-mix(in srgb,var(--c,var(--cyan)) 45%,transparent)}
+.ib .ico{width:54px;height:54px}
+.ib.sm{width:64px;height:64px;border-radius:18px}.ib.sm .ico{width:38px;height:38px}
+.ib.lg{width:120px;height:120px;border-radius:30px}.ib.lg .ico{width:76px;height:76px}
+.hd{display:flex;align-items:center;gap:18px;margin-bottom:22px}
+.hd .kw{margin:0}
+.lchips{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.lchip{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:12px;background:#fff;color:#1f2937;font-size:22px;font-weight:600;font-family:var(--sans)}
+.lchip img{height:30px;width:auto}
+.person{display:flex;align-items:center;gap:26px}
+.person img{width:150px;height:150px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:4px solid var(--c,var(--cyan));flex:none;background:#fff}
+.person .nm{font-family:var(--display);font-size:38px;font-weight:700;color:var(--ink)}
+.person .rl{font-size:24px;color:var(--s3);margin-top:4px}
+.person .credit{font-size:15px;color:var(--s4);margin-top:8px}
+.logo-sq{width:62px;height:62px;border-radius:16px;background:#fff;display:grid;place-items:center;flex:none}
+.logo-sq img{width:40px;height:40px;object-fit:contain}
+.logo-sq.lg{width:104px;height:104px;border-radius:26px}.logo-sq.lg img{width:70px;height:70px}
+.inl{height:46px;width:46px;object-fit:contain;background:#fff;border-radius:12px;padding:6px;flex:none}
+/* hub diagram */
+.hubwrap{position:relative;height:600px}
+.hubwrap svg.lines{position:absolute;inset:0;width:100%;height:100%}
+.sat{position:absolute;width:470px;display:flex;align-items:center;gap:20px;padding:22px 24px;border-radius:22px;background:var(--card);border:1px solid rgba(148,163,184,.22);border-left:5px solid var(--c)}
+.sat b{display:block;font-family:var(--display);font-size:30px;color:var(--ink)}
+.sat span{font-size:22px;color:var(--s3);line-height:1.3}
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:430px;display:flex;flex-direction:column;align-items:center;gap:16px;
+  padding:34px 26px;border-radius:30px;background:radial-gradient(circle at 50% 30%,rgba(34,211,238,.18),var(--card) 72%);border:3px solid var(--def);text-align:center;box-shadow:0 0 40px rgba(34,211,238,.25)}
+.center .logos2{display:flex;gap:16px}
+.center b{font-family:var(--display);font-size:36px;color:var(--ink)}
+.center span{font-size:23px;color:var(--s3)}
+.wire{font-family:var(--mono);font-size:19px;fill:#b9c4d3;letter-spacing:.06em}
+/* OST build */
+.ost{display:flex;flex-direction:column;gap:16px}
+.ost .lvl{display:grid;grid-template-columns:390px 1fr;gap:24px;align-items:stretch;transition:opacity .4s}
+.ost .qcol{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:14px 20px;border-radius:16px;background:#0f1626;border-left:5px solid var(--c)}
+.ost .qcol .kw{font-size:19px;color:var(--c)}
+.ost .qcol b{font-family:var(--display);font-size:29px;color:var(--ink);line-height:1.2}
+.ost .nodes{display:grid;gap:16px}
+.ost .n2{border-radius:16px;padding:14px 18px;background:var(--card);border:1px solid rgba(148,163,184,.22);border-top:5px solid var(--c);font-size:24px;color:var(--ink);line-height:1.25;display:flex;align-items:center;gap:14px}
+.ost .ghost{opacity:.12}
+.ost .now .qcol,.ost .now .n2{box-shadow:0 0 0 2px var(--c),0 0 26px color-mix(in srgb,var(--c) 45%,transparent)}
+/* cause bars, built up */
+.bar.hide .t i{width:0!important}.bar.hide .v{color:var(--s4)!important}.bar.hide{opacity:.35}
+.bar.now .t{box-shadow:0 0 0 2px var(--c),0 0 24px color-mix(in srgb,var(--c) 50%,transparent)}
+.ev{display:flex;flex-wrap:wrap;gap:14px}
+.ev span{display:inline-flex;align-items:center;gap:12px;font-size:24px;color:var(--ink);padding:10px 16px;border-radius:14px;background:var(--card);border:1px solid rgba(148,163,184,.22)}
+.ev .ico{width:34px;height:34px}
+/* lab brief */
+.brief{display:grid;grid-template-columns:1.45fr 1fr;gap:40px;align-items:start}
+.bsteps{display:flex;flex-direction:column;gap:18px}
+.bstep{display:grid;grid-template-columns:54px 130px 1fr;gap:18px;align-items:center;font-size:26px;color:var(--ink);line-height:1.3}
+.bstep b{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:var(--cardb);border:2px solid var(--c,var(--cyan));font-family:var(--display);font-size:24px}
+.bstep .lab2{font-family:var(--mono);font-size:19px;letter-spacing:.1em;text-transform:uppercase;color:var(--c,var(--cyan))}
+.fp{font-family:var(--mono);font-size:22px;padding:3px 10px;border-radius:8px;background:#08101d;border:1px solid rgba(148,163,184,.3);color:#cfe8ff;white-space:nowrap}
+.done{border-radius:22px;padding:28px 30px;background:var(--card);border:1px solid rgba(148,163,184,.22);border-top:5px solid var(--meas)}
+.done .cut div{font-size:26px}
+/* PRD anatomy */
+.docmock{border-radius:22px;background:#f8fafc;padding:26px 30px;display:flex;flex-direction:column;gap:10px;color:#1f2937}
+.docmock .dt{font-family:var(--display);font-size:30px;font-weight:700;margin-bottom:6px}
+.docmock .sec2{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;padding:9px 14px;border-radius:12px;background:#fff;border-left:6px solid var(--c);font-size:23px}
+.docmock .sec2 .num{font-family:var(--mono);font-size:19px;color:#64748b}
+.docmock .sec2 .who{font-family:var(--mono);font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:#475569}
+.docmock .sec2 small{display:block;font-size:18px;color:#475569}
+.grp{display:flex;flex-direction:column;gap:20px}
+.grp .g{display:flex;gap:18px;align-items:center;font-size:27px;color:var(--ink)}
+.grp .g i{flex:none;width:18px;height:46px;border-radius:6px;background:var(--c)}
+.grp .g small{display:block;font-size:21px;color:var(--s3)}
+.docmock.tight{gap:6px;padding:20px 26px}.docmock.tight .dt{font-size:26px;margin-bottom:2px}.docmock.tight .sec2{padding:5px 12px;font-size:20px;gap:12px}.docmock.tight .sec2 small{font-size:16px}
+/* file tree carried across slides */
+.ftree{width:400px;box-sizing:border-box;font-family:var(--mono);background:#08101d;border:1px solid rgba(148,163,184,.25);border-radius:20px;padding:16px 22px;display:flex;flex-direction:column;gap:1px}
+.ftree .r{display:flex;align-items:baseline;gap:12px;font-size:18px;color:#cfe8ff;white-space:nowrap;line-height:1.25}
+.ftree .r.later{opacity:.22}
+.ftree .r.root{color:var(--cyan);opacity:1;font-size:21px;margin-bottom:4px}
+.ftree .r .c{font-size:18px;color:var(--s4)}
+.ftree .r.hl{opacity:1;color:var(--disc);text-shadow:0 0 14px rgba(251,191,36,.45)}
+.ftree .r.hl::before{content:"▶";font-size:15px;color:var(--disc);margin-left:-20px;width:8px}
+.ftree .lbl2{font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--s4);margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.brief .done{padding:18px 24px}.brief .done .cut{gap:8px}.brief .done .cut div{font-size:22px}.brief .done .hd{margin-bottom:12px}
+.brief.wtree2{grid-template-columns:1fr 400px;align-items:center}.brief.wtree2 .done .cut{flex-direction:row;flex-wrap:wrap;column-gap:30px}
+.wt{display:grid;grid-template-columns:1fr 400px;gap:40px;align-items:center}
+.wt>.wtm{min-width:0;display:flex;flex-direction:column;gap:30px}
+.lab.wtree{grid-template-columns:300px 1fr 400px;gap:40px}
+.lab.wtree .steplist div{font-size:29px}
+/* Nova phone flow */
+.phones{display:flex;align-items:flex-start;justify-content:space-between}.phones .arr2{margin-top:200px}
+.ph{display:flex;flex-direction:column;align-items:center;gap:16px}
+.phone{width:236px;height:470px;border-radius:38px;border:9px solid #273449;background:#f8fafc;position:relative;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.phone::before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:70px;height:18px;border-radius:10px;background:#273449}
+.phone .bar0{height:70px;background:linear-gradient(90deg,#7c3aed,#f97316);display:flex;align-items:flex-end;gap:8px;padding:0 14px 10px;color:#fff;font-family:var(--display);font-weight:700;font-size:18px}
+.phone .bar0 img{height:24px;width:24px}
+.phone .sc{padding:16px 14px;display:flex;flex-direction:column;gap:10px;color:#1f2937;font-size:17px;font-family:var(--sans)}
+.phone .sc b{font-family:var(--display);font-size:20px}
+.phone .opt{border:2px solid #e2e8f0;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between}
+.phone .opt.sel{border-color:#7c3aed;background:#f5f3ff}
+.phone .btn2{margin-top:auto;background:#7c3aed;color:#fff;border-radius:12px;padding:12px;text-align:center;font-weight:700}
+.phone .otp{display:flex;gap:6px}.phone .otp i{flex:1;height:38px;border-radius:8px;border:2px solid #cbd5e1;background:#fff}
+.phone .big3{font-family:var(--display);font-size:34px;font-weight:700;color:#7c3aed}
+.ph .cap{font-family:var(--display);font-size:28px;font-weight:600;color:var(--ink);text-align:center}
+.ph .new{font-family:var(--mono);font-size:18px;letter-spacing:.1em;padding:5px 12px;border-radius:8px;background:rgba(248,113,113,.15);color:var(--red);border:1px solid var(--red)}
+.ph .cap2{font-size:21px;color:var(--s3);text-align:center;max-width:260px}
+.arr2{font-size:52px;color:var(--s4)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.fact{display:flex;gap:20px;align-items:center;padding:24px 26px;border-radius:20px;background:var(--card);border:1px solid rgba(148,163,184,.2)}
+.fact b{display:block;font-family:var(--display);font-size:40px;color:var(--ink)}
+.fact span{font-size:23px;color:var(--s3)}
+.tl{display:grid;grid-template-columns:repeat(3,1fr);gap:0;align-items:stretch}
+.tl .st2{padding:26px 30px;border-top:5px solid var(--c);background:var(--card);display:flex;flex-direction:column;gap:10px}
+.tl .st2:first-child{border-radius:20px 0 0 20px}.tl .st2:last-child{border-radius:0 20px 20px 0}
+.tl .num2{font-family:var(--display);font-size:64px;font-weight:700;color:var(--c)}
+.appx{font-family:var(--mono);font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:var(--s4)}
+
+/* v2 lab slides */
+.lab2g{display:grid;grid-template-columns:340px 1fr;gap:48px;align-items:center}
+.lab2g .badge{padding:38px 24px}
+.lab2g .badge .pil{font-family:var(--display);font-size:25px;font-weight:600;color:var(--ink);text-align:center;line-height:1.25;padding-top:18px;border-top:1px solid var(--line);width:100%}
+.lab2g .badge .pil small{display:block;font-family:var(--mono);font-size:17px;font-weight:400;letter-spacing:.12em;text-transform:uppercase;color:var(--s4);margin-bottom:6px}
+.lab2g .badge .out{font-size:20px;line-height:1.5}
+.lab2g .card{padding:22px 30px}.lab2g .hd{margin-bottom:12px}
+.lab2g .cut{gap:8px}.lab2g .cut div{font-size:28px}
+.lab2g .say{font-size:33px}
+.lab2g .two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.lab2g .two p{margin:0;font-size:28px;line-height:1.3;color:var(--ink)}
+.brief.wtree2 .bstep{grid-template-columns:54px 110px 1fr;line-height:1.55}
+</style>
+</head>
+<body>
+<!-- icon set: one symbol per idea, used everywhere -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Discover and test: a magnifier -->
+    <symbol id="i-disc" viewBox="0 0 64 64"><circle cx="27" cy="27" r="17" fill="rgba(251,191,36,.15)" stroke="#fbbf24" stroke-width="4"/><path d="M40 40 L56 56" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/></symbol>
+    <!-- Define: a document -->
+    <symbol id="i-def" viewBox="0 0 64 64"><path d="M14 6 H40 L52 18 V58 H14 Z" fill="rgba(34,211,238,.15)" stroke="#22d3ee" stroke-width="3.5" stroke-linejoin="round"/><path d="M22 28 H44 M22 37 H44 M22 46 H36" stroke="#22d3ee" stroke-width="3.5" stroke-linecap="round"/></symbol>
+    <!-- Break down: one block splits into three -->
+    <symbol id="i-brk" viewBox="0 0 64 64"><rect x="8" y="8" width="48" height="16" rx="5" fill="rgba(167,139,250,.18)" stroke="#a78bfa" stroke-width="3.5"/><rect x="8" y="38" width="13" height="18" rx="4" fill="#a78bfa"/><rect x="25.5" y="38" width="13" height="18" rx="4" fill="#a78bfa"/><rect x="43" y="38" width="13" height="18" rx="4" fill="#a78bfa"/><path d="M32 24 V34" stroke="#a78bfa" stroke-width="3"/></symbol>
+    <!-- Sequence: ordered bars -->
+    <symbol id="i-seq" viewBox="0 0 64 64"><rect x="8" y="10" width="48" height="11" rx="4" fill="#f472b6"/><rect x="8" y="27" width="36" height="11" rx="4" fill="rgba(244,114,182,.55)"/><rect x="8" y="44" width="24" height="11" rx="4" fill="rgba(244,114,182,.25)" stroke="#f472b6" stroke-width="2"/></symbol>
+    <!-- Measure: a rising chart -->
+    <symbol id="i-meas" viewBox="0 0 64 64"><path d="M8 56 H58" stroke="#34d399" stroke-width="3.5" stroke-linecap="round"/><path d="M10 46 L24 34 L34 40 L54 16" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="54" cy="16" r="5" fill="#34d399"/></symbol>
+    <!-- Context: a folder -->
+    <symbol id="i-ctx" viewBox="0 0 64 64"><path d="M6 16 A5 5 0 0 1 11 11 H25 L31 18 H53 A5 5 0 0 1 58 23 V50 A5 5 0 0 1 53 55 H11 A5 5 0 0 1 6 50 Z" fill="rgba(96,165,250,.16)" stroke="#60a5fa" stroke-width="3.5" stroke-linejoin="round"/><path d="M18 34 H46 M18 43 H38" stroke="#60a5fa" stroke-width="3.5" stroke-linecap="round"/></symbol>
+    <!-- AI: a sparkle -->
+    <symbol id="i-ai" viewBox="0 0 64 64"><path d="M30 6 C32 22 38 28 54 30 C38 32 32 38 30 54 C28 38 22 32 6 30 C22 28 28 22 30 6Z" fill="rgba(34,211,238,.16)" stroke="#22d3ee" stroke-width="3.5" stroke-linejoin="round"/><path d="M50 42 C51 48 53 50 59 51 C53 52 51 54 50 60 C49 54 47 52 41 51 C47 50 49 48 50 42Z" fill="#22d3ee"/></symbol>
+    <!-- Check: a shield with a tick -->
+    <symbol id="i-check" viewBox="0 0 64 64"><path d="M32 6 L54 14 V30 C54 44 44 53 32 58 C20 53 10 44 10 30 V14 Z" fill="rgba(52,211,153,.15)" stroke="#34d399" stroke-width="3.5" stroke-linejoin="round"/><path d="M22 32 L29 39 L43 25" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <!-- Person: the PM -->
+    <symbol id="i-pm" viewBox="0 0 64 64"><circle cx="32" cy="22" r="11" fill="rgba(251,191,36,.18)" stroke="#fbbf24" stroke-width="3.5"/><path d="M12 56 C14 42 22 37 32 37 C42 37 50 42 52 56" fill="none" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round"/></symbol>
+    <!-- Lab: a beaker -->
+    <symbol id="i-lab" viewBox="0 0 64 64"><path d="M24 6 H40 M27 6 V24 L10 52 A5 5 0 0 0 14 58 H50 A5 5 0 0 0 54 52 L37 24 V6" fill="rgba(34,211,238,.12)" stroke="#22d3ee" stroke-width="3.5" stroke-linejoin="round"/><path d="M17 44 H47" stroke="#22d3ee" stroke-width="3"/></symbol>
+    <!-- Break: a cup -->
+    <symbol id="i-cup" viewBox="0 0 64 64"><path d="M10 22 H46 V40 A14 14 0 0 1 32 54 H24 A14 14 0 0 1 10 40 Z" fill="rgba(148,163,184,.15)" stroke="#9aa6b8" stroke-width="3.5"/><path d="M46 26 H52 A6 6 0 0 1 52 38 H46" fill="none" stroke="#9aa6b8" stroke-width="3.5"/><path d="M22 8 C20 12 24 14 22 18 M32 8 C30 12 34 14 32 18" stroke="#9aa6b8" stroke-width="3" stroke-linecap="round" fill="none"/></symbol>
+      <symbol id="x-mail" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="14" width="48" height="36" rx="6" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M10 18 L32 34 L54 18" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-calendar" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="12" width="48" height="44" rx="6" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M8 24 H56 M20 6 V16 M44 6 V16" fill="none" stroke="currentColor"/><rect x="18" y="32" width="9" height="9" rx="2" fill="currentColor" stroke="none"/><rect x="32" y="32" width="9" height="9" rx="2" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="x-chat" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12 H54 A4 4 0 0 1 58 16 V40 A4 4 0 0 1 54 44 H26 L14 54 V44 H10 A4 4 0 0 1 6 40 V16 A4 4 0 0 1 10 12Z" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M18 25 H46 M18 33 H38" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-ticket" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 18 H56 V28 A5 5 0 0 0 56 38 V48 H8 V38 A5 5 0 0 0 8 28 Z" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M24 22 V26 M24 31 V35 M24 40 V44" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-folder" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16 A5 5 0 0 1 11 11 H25 L31 18 H53 A5 5 0 0 1 58 23 V50 A5 5 0 0 1 53 55 H11 A5 5 0 0 1 6 50 Z" fill="currentColor" fill-opacity=".14" stroke="currentColor"/></g></symbol>
+    <symbol id="x-doc" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6 H40 L52 18 V58 H14 Z" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M40 6 V18 H52 M22 30 H44 M22 39 H44 M22 48 H36" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-book" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12 H26 A6 6 0 0 1 32 18 V56 A6 6 0 0 0 26 50 H8 Z" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M56 12 H38 A6 6 0 0 0 32 18 V56 A6 6 0 0 1 38 50 H56 Z" fill="currentColor" fill-opacity=".14" stroke="currentColor"/></g></symbol>
+    <symbol id="x-play" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="24" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M27 21 L44 32 L27 43 Z" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="x-save" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10 H46 L54 18 V54 H10 Z" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M20 10 V22 H40 V10" fill="none" stroke="currentColor"/><rect x="18" y="34" width="28" height="20" rx="2" fill="currentColor" fill-opacity=".14" stroke="currentColor"/></g></symbol>
+    <symbol id="x-bot" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="20" width="40" height="32" rx="10" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M32 9 V20 M6 32 V40 M58 32 V40" fill="none" stroke="currentColor"/><circle cx="32" cy="8" r="3.5" fill="currentColor" stroke="none"/><circle cx="24" cy="36" r="4" fill="currentColor" stroke="none"/><circle cx="40" cy="36" r="4" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="x-person" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="21" r="11" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M12 56 C14 42 22 37 32 37 C42 37 50 42 52 56" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-users" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="22" r="9" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><circle cx="44" cy="24" r="7" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M6 54 C8 40 14 36 22 36 C30 36 36 40 38 54 M40 38 C48 38 54 42 58 54" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-scale" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8 V54 M18 56 H46 M12 18 H52" fill="none" stroke="currentColor"/><path d="M12 18 L4 36 H20 Z" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M52 18 L44 36 H60 Z" fill="currentColor" fill-opacity=".14" stroke="currentColor"/></g></symbol>
+    <symbol id="x-signal" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="44" r="5" fill="currentColor" stroke="none"/><path d="M21 33 A15 15 0 0 1 43 33 M13 25 A26 26 0 0 1 51 25" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-bulb" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 6 A17 17 0 0 1 42 37 V44 H22 V37 A17 17 0 0 1 32 6Z" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M24 50 H40 M27 57 H37" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-flask" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6 H40 M27 6 V24 L10 52 A5 5 0 0 0 14 58 H50 A5 5 0 0 0 54 52 L37 24 V6" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M17 44 H47" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-chart" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 56 H58" fill="none" stroke="currentColor"/><path d="M10 46 L24 34 L34 40 L54 16" fill="none" stroke="currentColor"/><circle cx="54" cy="16" r="5" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="x-key" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="32" r="12" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M32 32 H58 M50 32 V42 M42 32 V40" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-bolt" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M36 4 L14 36 H30 L26 60 L50 26 H34 Z" fill="currentColor" fill-opacity=".14" stroke="currentColor"/></g></symbol>
+    <symbol id="x-tag" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8 H32 L58 34 L34 58 L8 32 Z" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><circle cx="20" cy="20" r="4" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="x-block" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="24" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M15 15 L49 49" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-target" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="24" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><circle cx="32" cy="32" r="14" fill="none" stroke="currentColor"/><circle cx="32" cy="32" r="5" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="x-phone" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="4" width="28" height="56" rx="6" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M28 52 H36" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-warn" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 6 L60 56 H4 Z" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M32 24 V38" fill="none" stroke="currentColor"/><circle cx="32" cy="46" r="2.8" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="x-trophy" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8 H46 V24 A14 14 0 0 1 18 24 Z" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M18 14 H8 A10 10 0 0 0 18 28 M46 14 H56 A10 10 0 0 1 46 28 M32 38 V48 M22 56 H42" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-search" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="27" cy="27" r="17" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M40 40 L56 56" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-pen" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M42 8 L56 22 L22 56 H8 V42 Z" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M36 14 L50 28" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-puzzle" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 22 H22 A6 6 0 1 1 34 22 H46 V34 A6 6 0 1 1 46 46 V56 H10 Z" fill="currentColor" fill-opacity=".14" stroke="currentColor"/></g></symbol>
+    <symbol id="x-wrench" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M40 8 A14 14 0 0 0 30 30 L8 52 L12 56 L34 34 A14 14 0 0 0 56 24 L46 30 L38 26 L34 18 Z" fill="currentColor" fill-opacity=".14" stroke="currentColor"/></g></symbol>
+    <symbol id="x-flag" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6 V58" fill="none" stroke="currentColor"/><path d="M12 8 H50 L42 20 L50 32 H12" fill="currentColor" fill-opacity=".14" stroke="currentColor"/></g></symbol>
+    <symbol id="x-eyeoff" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 32 C14 16 50 16 60 32 C50 48 14 48 4 32Z" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><circle cx="32" cy="32" r="8" fill="none" stroke="currentColor"/><path d="M10 54 L54 10" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-fog" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22 C16 16 24 28 32 22 C40 16 48 28 56 22 M8 34 C16 28 24 40 32 34 C40 28 48 40 56 34 M8 46 C16 40 24 52 32 46 C40 40 48 52 56 46" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-question" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="24" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M25 25 A7 7 0 1 1 34 32 C32 33 32 35 32 38" fill="none" stroke="currentColor"/><circle cx="32" cy="45" r="2.8" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="x-ruler" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="20" width="52" height="24" rx="4" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M16 20 V30 M26 20 V34 M36 20 V30 M46 20 V34" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-thumb" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 28 H18 V56 H8 Z" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M18 30 L30 8 A6 6 0 0 1 36 16 L34 26 H52 A5 5 0 0 1 56 32 L52 52 A5 5 0 0 1 47 56 H18" fill="currentColor" fill-opacity=".14" stroke="currentColor"/></g></symbol>
+    <symbol id="x-mega" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 26 H18 L46 10 V54 L18 38 H8 Z" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M18 38 L22 56 H30 L28 40 M54 24 V40" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-lock" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="28" width="40" height="30" rx="6" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M20 28 V20 A12 12 0 0 1 44 20 V28" fill="none" stroke="currentColor"/><circle cx="32" cy="42" r="4" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="x-headset" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 38 V32 A22 22 0 0 1 54 32 V38 M54 52 C54 58 46 60 36 60" fill="none" stroke="currentColor"/><rect x="6" y="36" width="10" height="16" rx="4" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><rect x="48" y="36" width="10" height="16" rx="4" fill="currentColor" fill-opacity=".14" stroke="currentColor"/></g></symbol>
+    <symbol id="x-check" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 6 L54 14 V30 C54 44 44 53 32 58 C20 53 10 44 10 30 V14 Z" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M22 32 L29 39 L43 25" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-link" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M26 38 L38 26 M22 30 L16 36 A9 9 0 0 0 28 48 L34 42 M30 22 L36 16 A9 9 0 0 1 48 28 L42 34" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-scissors" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="46" r="8" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><circle cx="16" cy="18" r="8" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M22 24 L56 50 M22 40 L56 14" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-gift" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="24" width="48" height="12" rx="2" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><rect x="12" y="36" width="40" height="22" rx="2" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M32 24 V58 M32 24 C26 10 14 12 18 20 C20 24 32 24 32 24 C32 24 44 24 46 20 C50 12 38 10 32 24" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-frown" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="24" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><circle cx="24" cy="26" r="2.8" fill="currentColor" stroke="none"/><circle cx="40" cy="26" r="2.8" fill="currentColor" stroke="none"/><path d="M22 45 A12 12 0 0 1 42 45" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-spark" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 6 C32 22 38 28 54 30 C38 32 32 38 30 54 C28 38 22 32 6 30 C22 28 28 22 30 6Z" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M50 42 C51 48 53 50 59 51 C53 52 51 54 50 60 C49 54 47 52 41 51 C47 50 49 48 50 42Z" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="x-clip" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="10" width="36" height="48" rx="5" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><rect x="24" y="5" width="16" height="10" rx="3" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M22 28 H42 M22 37 H42 M22 46 H34" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-tree" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="24" y="6" width="16" height="12" rx="3" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><rect x="6" y="44" width="14" height="12" rx="3" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><rect x="25" y="44" width="14" height="12" rx="3" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><rect x="44" y="44" width="14" height="12" rx="3" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M32 18 V44 M13 44 V31 H51 V44" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-split" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 32 H24 L40 14 H58 M24 32 L40 50 H58" fill="none" stroke="currentColor"/><circle cx="24" cy="32" r="4" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="x-clock" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="24" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M32 18 V32 L42 38" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-cup" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 22 H46 V40 A14 14 0 0 1 32 54 H24 A14 14 0 0 1 10 40 Z" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M46 26 H52 A6 6 0 0 1 52 38 H46 M22 8 C20 12 24 14 22 18 M32 8 C30 12 34 14 32 18" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-layers" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8 L58 22 L32 36 L6 22 Z" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M6 32 L32 46 L58 32 M6 42 L32 56 L58 42" fill="none" stroke="currentColor"/></g></symbol>
+    <symbol id="x-compass" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="24" fill="currentColor" fill-opacity=".14" stroke="currentColor"/><path d="M40 24 L35 35 L24 40 L29 29 Z" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="x-arrowjump" viewBox="0 0 64 64"><g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46 C20 10 44 10 56 46" fill="none" stroke="currentColor"/><path d="M50 40 L58 48 L60 36 Z" fill="currentColor" stroke="none"/><circle cx="8" cy="50" r="4" fill="currentColor" fill-opacity=".14" stroke="currentColor"/></g></symbol>
+  </defs>
+</svg>
+
+<div class="stage" id="stage">
+<div class="progress" id="progress"></div>
+
+<section class="slide open">
+  <div class="spacer"></div>
+  <div class="body">
+    <div class="logos" data-a><img src="https://cdn.jsdelivr.net/gh/am-consultingai/am-assets@v3/logo/am-logo-white-600.png" alt="AM Consulting"><img class="att" src="../assets/client-logo-att.png" alt="AT&amp;T"></div>
+    <h1 data-a style="--i:1">AI drafts. <span class="grad">You decide.</span></h1>
+    <div class="subt" data-a style="--i:2">AI for Product Managers · Day 1: From signals to a spec</div>
+    <div class="tags" data-a style="--i:3">
+      <span class="tag" style="--c:var(--disc)"><svg><use href="#i-disc"/></svg>Discover and test</span>
+      <span class="tag" style="--c:var(--def)"><svg><use href="#i-def"/></svg>Define</span>
+      <span class="tag" style="--c:var(--brk)"><svg><use href="#i-brk"/></svg>Break down</span>
+      <span class="tag" style="--c:var(--seq)"><svg><use href="#i-seq"/></svg>Sequence</span>
+      <span class="tag" style="--c:var(--meas)"><svg><use href="#i-meas"/></svg>Measure</span>
+    </div>
+    <div class="meta" data-a style="--i:4">Avishay Meron · AM Consulting · AT&amp;T Israel</div>
+  </div>
+  <div class="spacer"></div>
+  <footer class="q"><span class="qm">?</span><q>What case will we work on?</q></footer>
+</section>
+
+<section class="slide" data-sect="The case" style="--c:var(--cyan)">
+  <h2>Nova Mobile wants more changes <span class="grad">in the app</span></h2>
+  <div class="body"><div class="row" style="align-items:center;gap:50px"><div data-a style="--i:1;flex:none;display:flex;flex-direction:column;align-items:center;gap:16px"><img src="img/logos/nova.svg" alt="Nova Mobile" style="width:190px;height:190px"><div class="say" style="font-size:40px">Nova Mobile</div><div class="src">A made-up mobile operator</div></div><div style="flex:1;display:flex;flex-direction:column;gap:26px"><div class="facts" data-a style="--i:2"><div class="fact"><span class="ib sm" style="--c:var(--ctx)"><svg class="ico" style="color:var(--ctx)" aria-hidden="true"><use href="#x-users"/></svg></span><div><b>2.4 million</b><span>mobile customers</span></div></div><div class="fact"><span class="ib sm" style="--c:var(--def)"><svg class="ico" style="color:var(--def)" aria-hidden="true"><use href="#x-phone"/></svg></span><div><b>3 channels</b><span>app, call centre, stores</span></div></div><div class="fact"><span class="ib sm" style="--c:var(--disc)"><svg class="ico" style="color:var(--disc)" aria-hidden="true"><use href="#x-tag"/></svg></span><div><b>~40,000</b><span>plan changes a month, in all channels</span></div></div></div><div class="row" data-a style="--i:3"><div class="card" data-a style="--i:4;border-top:5px solid var(--green)"><div class="hd"><span class="ib sm" style="--c:var(--green)"><svg class="ico" style="color:var(--green)" aria-hidden="true"><use href="#x-phone"/></svg></span><div class="kw" style="color:var(--green)">A plan change in the app</div></div><div class="cut" style="--c:var(--green)"><div>takes the customer one minute.</div><div>costs Nova about ₪1.</div></div></div><div class="card" data-a style="--i:5;border-top:5px solid var(--red)"><div class="hd"><span class="ib sm" style="--c:var(--red)"><svg class="ico" style="color:var(--red)" aria-hidden="true"><use href="#x-headset"/></svg></span><div class="kw" style="color:var(--red)">The same change by phone</div></div><div class="cut" style="--c:var(--red)"><div>takes 10 minutes or more.</div><div>costs Nova about ₪25.</div></div></div></div></div></div><div class="say" data-a style="--i:6;font-size:32px">Every customer who changes a plan in the app, and not by phone, saves Nova money and saves the customer time.</div></div>
+  <footer class="q"><span class="qm">?</span><q>What did Nova change in its app?</q></footer>
+</section>
+
+<section class="slide" data-sect="The case" style="--c:var(--cyan)">
+  <h2>Nova redesigned the <span class="grad">'Change my plan' flow</span></h2>
+  <div class="body"><div class="phones" data-a style="--i:1"><div class="ph"><div class="phone"><div class="bar0"><img src="img/logos/nova.svg" alt="">Change my plan</div><div class="sc" style="height:380px"><b>Choose a plan</b><div class="opt">Basic 20 GB<span>₪49</span></div><div class="opt sel">Plus 100 GB<span>₪69</span></div><div class="opt">Unlimited<span>₪89</span></div><div class="btn2">Continue</div></div></div><div class="cap">1 · Choose</div><div class="cap2">Clearer plan cards</div></div><div class="arr2">→</div><div class="ph"><div class="phone"><div class="bar0"><img src="img/logos/nova.svg" alt="">Change my plan</div><div class="sc" style="height:380px"><b>Your new price</b><div class="big3">+₪20</div><div>New price: ₪69 a month</div><div class="btn2">Continue</div></div></div><div class="cap">2 · Review the price</div><div class="cap2">The new price, before you continue</div></div><div class="arr2">→</div><div class="ph"><div class="phone"><div class="bar0"><img src="img/logos/nova.svg" alt="">Change my plan</div><div class="sc" style="height:380px"><b>Enter the code</b><div>We sent a 6-digit code by SMS.</div><div class="otp"><i></i><i></i><i></i><i></i><i></i><i></i></div><div style="color:#64748b">The code expires in 5 minutes</div><div class="btn2">Continue</div></div></div><div class="cap">3 · Enter the SMS code</div><div class="cap2">Redesigned code screen</div></div><div class="arr2">→</div><div class="ph"><div class="phone"><div class="bar0"><img src="img/logos/nova.svg" alt="">Change my plan</div><div class="sc" style="height:380px"><b>Confirm your change</b><div class="opt sel">Plus 100 GB<span>₪69</span></div><div>Your new plan starts today.</div><div class="btn2">Confirm</div></div></div><div class="cap">4 · Confirm</div><div class="cap2">The goal: more customers finish here</div></div></div></div>
+  <footer class="q"><span class="qm">?</span><q>Did the redesign reach its goal?</q></footer>
+</section>
+
+<section class="slide" data-sect="The case" style="--c:var(--cyan)">
+  <h2>The goal was missed. <span class="grad">Marketing has a proposal.</span></h2>
+  <div class="body"><div class="row" style="align-items:center;gap:56px"><div style="flex:1;display:flex;flex-direction:column;gap:28px"><div class="tl" data-a style="--i:1"><div class="st2" style="--c:var(--s3)"><div class="kw">Before</div><div class="num2" style="font-size:52px">60%</div></div><div class="st2" style="--c:var(--green)"><div class="kw">Goal</div><div class="num2" style="font-size:52px">70%</div></div><div class="st2" style="--c:var(--red)"><div class="kw">After six weeks</div><div class="num2" style="font-size:52px">58.5%</div></div></div><div class="card" data-a style="--i:2;border-top:5px solid var(--seq)"><div class="hd"><span class="ib sm" style="--c:var(--seq)"><svg class="ico" style="color:var(--seq)" aria-hidden="true"><use href="#x-mega"/></svg></span><div class="kw" style="color:var(--seq)">Marketing proposes</div></div><div class="cut" style="--c:var(--seq)"><div>Add an upsell banner on the confirmation screen.</div><div>"It gives customers a reason to finish, and it can close the gap to 70%."</div></div></div><div class="say" data-a style="--i:3;">You are the product manager. Before you answer, find out why the goal was missed.</div></div><div class="ph" data-a style="--i:4;flex:none"><div class="phone"><div class="bar0"><img src="img/logos/nova.svg" alt="">Change my plan</div><div class="sc" style="height:380px"><b>Confirm your change</b><div class="opt sel">Plus 100 GB<span>₪69</span></div><div style="border-radius:12px;padding:12px;background:linear-gradient(90deg,#f97316,#ec4899);color:#fff;font-weight:700;line-height:1.25">Upgrade to Unlimited for only ₪20 more!<div style="font-weight:500;font-size:14px;margin-top:4px">Tap to see the offer</div></div><div class="btn2">Confirm</div></div></div><span class="new" style="color:var(--seq);border-color:var(--seq);background:rgba(244,114,182,.12)">PROPOSED BY MARKETING</span></div></div></div>
+  <footer class="q"><span class="qm">?</span><q>Which tools help us find out?</q></footer>
+</section>
+
+<section class="slide" data-sect="Your tools" style="--c:var(--cyan)">
+  <h2>VS Code and GitHub Copilot <span class="grad">sit at the centre</span></h2>
+  <div class="body"><div class="hubwrap" data-a style="--i:1">
+  <svg class="lines" viewBox="0 0 1728 600" preserveAspectRatio="none"><g stroke="#3b4a66" stroke-width="3" stroke-dasharray="8 8" fill="none">
+    <path d="M470 120 L700 230"/><path d="M1258 120 L1028 230"/><path d="M470 480 L700 370"/><path d="M1258 480 L1028 370"/></g></svg><div class="sat" style="left:0;top:20px;--c:var(--ctx)"><span class="logo-sq"><img src="img/logos/microsoft-365.svg" alt="M365 Copilot"></span><div><b>M365 Copilot</b><span>Summarises mail and meetings into a file</span><div style="display:flex;gap:10px;margin-top:10px"><img class="inl" src="img/logos/si-microsoftoutlook.svg" alt=""><img class="inl" src="img/logos/si-microsoftteams.svg" alt=""><span class="fp">writes a file</span></div></div></div><div class="sat" style="right:0;top:20px;--c:var(--disc)"><span class="logo-sq"><img src="img/logos/si-microsoftonedrive.svg" alt="OneDrive"></span><div><b>Your workspace in OneDrive</b><span>pm-workspace: context, decisions, your PRD</span><div style="margin-top:10px"><span class="fp">reads and writes files</span></div></div></div><div class="sat" style="left:0;bottom:20px;--c:var(--brk)"><span class="logo-sq"><img src="img/logos/si-jira.svg" alt="Jira"></span><div><b>Jira</b><span>Reads and creates items, or uses an export file</span><div style="margin-top:10px"><span class="fp">Atlassian MCP or a file</span></div></div></div><div class="sat" style="right:0;bottom:20px;--c:var(--seq)"><span class="ib sm" style="--c:var(--seq)"><svg class="ico" style="color:var(--seq)" aria-hidden="true"><use href="#x-users"/></svg></span><div><b>Your team</b><span>Shares the same folder and the same standard</span><div style="margin-top:10px"><span class="fp">same folder</span></div></div></div><div class="center"><div class="logos2"><span class="logo-sq lg"><img src="img/logos/vscode.svg" alt="VS Code"></span><span class="logo-sq lg"><img src="img/logos/si-githubcopilot.svg" alt="GitHub Copilot"></span></div><b>VS Code + GitHub Copilot</b><span>Your workspace: reads the context, drafts, critiques, saves</span></div></div><div class="say" data-a style="--i:2;"><svg class="ico" style="color:var(--cyan);width:48px;height:48px" aria-hidden="true"><use href="#x-link"/></svg> If two tools cannot reach each other, a file connects them.</div></div>
+  <footer class="q"><span class="qm">?</span><q>How do we get Copilot ready for our work?</q></footer>
+</section>
+
+<section class="slide" data-sect="Setup" style="--c:var(--ctx)">
+  <h2>Lab 1 goal: <span class="grad">get Copilot ready to work our way</span></h2>
+  <div class="body"><div class="lab2g lab"><div class="badge" data-a style="--i:1"><svg class="ico" style="color:var(--ctx);width:110px;height:110px" aria-hidden="true"><use href="#x-flask"/></svg><span class="k">LAB 1</span><span class="min">10 min</span><span class="out">context.md<br>copilot-instructions.md</span><span class="pil"><small>Pillar</small>Foundation for all pillars</span></div><div style="display:flex;flex-direction:column;gap:22px"><div class="card" data-a style="--i:2;border-top:5px solid var(--green)"><div class="hd"><span class="ib sm" style="--c:var(--green)"><svg class="ico" style="color:var(--green)" aria-hidden="true"><use href="#x-target"/></svg></span><div class="kw green">The business goal</div></div><div class="say">Copilot knows who Nova is, and follows our rules in every answer.</div></div><div class="card" data-a style="--i:3;border-top:5px solid var(--ctx)"><div class="hd"><span class="ib sm" style="--c:var(--ctx)"><svg class="ico" style="color:var(--ctx)" aria-hidden="true"><use href="#x-bulb"/></svg></span><div class="kw" style="color:var(--ctx)">What you learn</div></div><div class="cut"><div>Facts go in the context file. Rules go in the instructions file.</div><div>A good rule is short, and you can check it.</div><div>Copilot marks what is missing and does not guess.</div></div></div><div class="two"><div class="card" data-a style="--i:4;border-top:5px solid var(--disc)"><div class="hd"><span class="ib sm" style="--c:var(--disc)"><svg class="ico" style="color:var(--disc)" aria-hidden="true"><use href="#x-person"/></svg></span><div class="kw disc">You decide</div></div><p>Which rule do you add for your team?</p></div><div class="card" data-a style="--i:5;border-top:5px solid var(--def)"><div class="hd"><span class="ib sm" style="--c:var(--def)"><svg class="ico" style="color:var(--def)" aria-hidden="true"><use href="#x-doc"/></svg></span><div class="kw def">What it gives the PRD</div></div><p>Nothing yet. The rules improve every section that comes later.</p></div></div></div></div></div>
+  <footer class="q"><span class="qm">?</span><q>How do we do it, step by step?</q></footer>
+</section>
+
+<section class="slide" data-sect="Setup" style="--c:var(--ctx)">
+  <h2>Lab 1 steps: <span class="grad">company facts and team rules</span></h2>
+  <div class="body"><div class="brief wtree2"><div style="display:flex;flex-direction:column;gap:26px"><div class="bsteps"><div class="bstep" data-a style="--i:1"><b>1</b><span class="lab2">Fetch</span><span><span class="fp">/365-company-info</span> brings the company page from Microsoft 365</span></div><div class="bstep" data-a style="--i:2"><b>2</b><span class="lab2">Run</span><span><span class="fp">/build-context</span> creates <span class="fp">context.md</span></span></div><div class="bstep" data-a style="--i:3"><b>3</b><span class="lab2">Decide</span><span>replace rule 4 in <span class="fp">copilot-instructions.md</span> with your own rule</span></div><div class="bstep" data-a style="--i:4"><b>4</b><span class="lab2">Test</span><span>open a new chat and ask: "What completion target should we set?"</span></div></div><div class="done" data-a style="--i:5"><div class="hd"><span class="ib sm" style="--c:var(--meas)"><svg class="ico" style="color:var(--meas)" aria-hidden="true"><use href="#x-check"/></svg></span><div class="kw meas">You are done when</div></div><div class="cut" style="--c:var(--meas)"><div>context.md has the company facts.</div><div>Your rule 4 is saved.</div><div>Copilot offers options and does not choose.</div></div></div></div><div data-a style="--i:6"><div class="ftree"><div class="lbl2"><svg class="ico" style="color:var(--disc);width:26px;height:26px" aria-hidden="true"><use href="#x-folder"/></svg>Your workspace</div><div class="r root" style="padding-left:0px">pm-workspace /</div><div class="r " style="padding-left:24px">.github/</div><div class="r " style="padding-left:48px">skills/</div><div class="r hl" style="padding-left:72px">365-company-info/</div><div class="r hl" style="padding-left:72px">build-context/</div><div class="r hl" style="padding-left:48px">copilot-instructions.md</div><div class="r " style="padding-left:24px">templates/</div><div class="r " style="padding-left:24px">lab-steps.md</div><div class="r " style="padding-left:24px">from-365/</div><div class="r hl" style="padding-left:48px">company/</div><div class="r later" style="padding-left:48px">email and meeting summaries</div><div class="r later" style="padding-left:48px">data/</div><div class="r hl" style="padding-left:24px">context.md</div><div class="r later" style="padding-left:24px">funnel-split.md</div><div class="r later" style="padding-left:24px">feedback-clusters.md</div><div class="r later" style="padding-left:24px">decisions.md</div><div class="r later" style="padding-left:24px">prd.md</div><div class="r later" style="padding-left:24px">prd-review.md</div></div></div></div></div>
+  <footer class="q"><span class="qm">?</span><q>Why did Nova miss its goal?</q></footer>
+</section>
+
+<section class="slide" data-sect="Investigate" data-step="0" style="--c:var(--disc)">
+  <h2>Lab 2 goal: <span class="grad">find out why the goal was missed</span></h2>
+  <div class="body"><div class="lab2g lab"><div class="badge" data-a style="--i:1"><svg class="ico" style="color:var(--disc);width:110px;height:110px" aria-hidden="true"><use href="#x-flask"/></svg><span class="k">LAB 2</span><span class="min">25 min</span><span class="out">funnel-split.md<br>feedback-clusters.md</span><span class="pil"><small>Pillar</small>Product Adjustments</span></div><div style="display:flex;flex-direction:column;gap:22px"><div class="card" data-a style="--i:2;border-top:5px solid var(--green)"><div class="hd"><span class="ib sm" style="--c:var(--green)"><svg class="ico" style="color:var(--green)" aria-hidden="true"><use href="#x-target"/></svg></span><div class="kw green">The business goal</div></div><div class="say">Marketing asks for a banner to reach 70%. Before we answer, find the real cause, with evidence.</div></div><div class="card" data-a style="--i:3;border-top:5px solid var(--disc)"><div class="hd"><span class="ib sm" style="--c:var(--disc)"><svg class="ico" style="color:var(--disc)" aria-hidden="true"><use href="#x-bulb"/></svg></span><div class="kw" style="color:var(--disc)">What you learn</div></div><div class="cut"><div>Separate facts from requests and opinions.</div><div>An average can hide a failure: split the number.</div><div>Check the AI: compare its summary and quotes with the source.</div></div></div><div class="two"><div class="card" data-a style="--i:4;border-top:5px solid var(--disc)"><div class="hd"><span class="ib sm" style="--c:var(--disc)"><svg class="ico" style="color:var(--disc)" aria-hidden="true"><use href="#x-person"/></svg></span><div class="kw disc">You decide</div></div><p>What is the main problem that made us miss the goal?</p></div><div class="card" data-a style="--i:5;border-top:5px solid var(--def)"><div class="hd"><span class="ib sm" style="--c:var(--def)"><svg class="ico" style="color:var(--def)" aria-hidden="true"><use href="#x-doc"/></svg></span><div class="kw def">What it gives the PRD</div></div><p>Evidence for the problem, the customer benefit and today's numbers.</p></div></div></div></div></div>
+  <footer class="q"><span class="qm">?</span><q>How do we do it, step by step?</q></footer>
+</section>
+
+<section class="slide" data-sect="Investigate" data-step="0" style="--c:var(--disc)">
+  <h2>Lab 2 steps: <span class="grad">what people say, where, and why</span></h2>
+  <div class="body"><div class="brief wtree2"><div style="display:flex;flex-direction:column;gap:26px"><div class="bsteps"><div class="bstep" data-a style="--i:1"><b>1</b><span class="lab2">What</span><span>What people say: <span class="fp">/365-emails lab 2</span> <span class="fp">/365-meetings</span> then <span class="fp">/build-context</span></span></div><div class="bstep" data-a style="--i:2"><b>2</b><span class="lab2">Where</span><span>Where we lose customers: <span class="fp">/365-funnel-data</span> then <span class="fp">/split-metric</span></span></div><div class="bstep" data-a style="--i:3"><b>3</b><span class="lab2">Why</span><span>Why we lose them: <span class="fp">/365-support-tickets</span> <span class="fp">/365-crash-report</span> then <span class="fp">/cluster-signals</span></span></div><div class="bstep" data-a style="--i:4"><b>4</b><span class="lab2">Check</span><span>one summary against the original email, and two quotes against the tickets</span></div><div class="bstep" data-a style="--i:5"><b>5</b><span class="lab2">Decide</span><span>write the main problem in one sentence, with two pieces of evidence</span></div><div class="bstep" data-a style="--i:6"><b>6</b><span class="lab2">Save</span><span><span class="fp">/end-session</span> adds your decision to <span class="fp">context.md</span></span></div></div><div class="done" data-a style="--i:7"><div class="hd"><span class="ib sm" style="--c:var(--meas)"><svg class="ico" style="color:var(--meas)" aria-hidden="true"><use href="#x-check"/></svg></span><div class="kw meas">You are done when</div></div><div class="cut" style="--c:var(--meas)"><div>You know the completion rate for iPhone and for Android.</div><div>You found no wrong number or quote, or you fixed it.</div><div>Your main problem has two sources.</div></div></div></div><div data-a style="--i:8"><div class="ftree"><div class="lbl2"><svg class="ico" style="color:var(--disc);width:26px;height:26px" aria-hidden="true"><use href="#x-folder"/></svg>Your workspace</div><div class="r root" style="padding-left:0px">pm-workspace /</div><div class="r " style="padding-left:24px">.github/</div><div class="r " style="padding-left:48px">skills/</div><div class="r hl" style="padding-left:72px">365-emails/</div><div class="r hl" style="padding-left:72px">365-meetings/</div><div class="r hl" style="padding-left:72px">365-funnel-data/</div><div class="r hl" style="padding-left:72px">365-support-tickets/</div><div class="r hl" style="padding-left:72px">365-crash-report/</div><div class="r hl" style="padding-left:72px">build-context/</div><div class="r hl" style="padding-left:72px">split-metric/</div><div class="r hl" style="padding-left:72px">cluster-signals/</div><div class="r hl" style="padding-left:72px">end-session/</div><div class="r " style="padding-left:48px">copilot-instructions.md</div><div class="r " style="padding-left:24px">templates/</div><div class="r " style="padding-left:24px">lab-steps.md</div><div class="r " style="padding-left:24px">from-365/</div><div class="r " style="padding-left:48px">company/</div><div class="r hl" style="padding-left:48px">email and meeting summaries</div><div class="r hl" style="padding-left:48px">data/</div><div class="r hl" style="padding-left:24px">context.md</div><div class="r hl" style="padding-left:24px">funnel-split.md</div><div class="r hl" style="padding-left:24px">feedback-clusters.md</div><div class="r later" style="padding-left:24px">decisions.md</div><div class="r later" style="padding-left:24px">prd.md</div><div class="r later" style="padding-left:24px">prd-review.md</div></div></div></div></div>
+  <footer class="q"><span class="qm">?</span><q>What do we do about it?</q></footer>
+</section>
+
+<section class="slide" data-sect="Decide" data-step="0" style="--c:var(--disc)">
+  <h2>Lab 3 goal: <span class="grad">decide what Nova does next</span></h2>
+  <div class="body"><div class="lab2g lab"><div class="badge" data-a style="--i:1"><svg class="ico" style="color:var(--disc);width:110px;height:110px" aria-hidden="true"><use href="#x-flask"/></svg><span class="k">LAB 3</span><span class="min">15 min</span><span class="out">decisions.md</span><span class="pil"><small>Pillar</small>Product Adjustments, and a first look at Backlog Prioritization</span></div><div style="display:flex;flex-direction:column;gap:22px"><div class="card" data-a style="--i:2;border-top:5px solid var(--green)"><div class="hd"><span class="ib sm" style="--c:var(--green)"><svg class="ico" style="color:var(--green)" aria-hidden="true"><use href="#x-target"/></svg></span><div class="kw green">The business goal</div></div><div class="say">Spend Engineering's time where it moves completion the most, and give Marketing a clear answer.</div></div><div class="card" data-a style="--i:3;border-top:5px solid var(--disc)"><div class="hd"><span class="ib sm" style="--c:var(--disc)"><svg class="ico" style="color:var(--disc)" aria-hidden="true"><use href="#x-bulb"/></svg></span><div class="kw" style="color:var(--disc)">What you learn</div></div><div class="cut"><div>Impact needs evidence, not opinions.</div><div>Saying no is a decision too, and it needs a reason.</div><div>Ask the AI to argue against you before you commit.</div></div></div><div class="two"><div class="card" data-a style="--i:4;border-top:5px solid var(--disc)"><div class="hd"><span class="ib sm" style="--c:var(--disc)"><svg class="ico" style="color:var(--disc)" aria-hidden="true"><use href="#x-person"/></svg></span><div class="kw disc">You decide</div></div><p>What do we do now, what is our main bet, and what do we reject for this goal?</p></div><div class="card" data-a style="--i:5;border-top:5px solid var(--def)"><div class="hd"><span class="ib sm" style="--c:var(--def)"><svg class="ico" style="color:var(--def)" aria-hidden="true"><use href="#x-doc"/></svg></span><div class="kw def">What it gives the PRD</div></div><p>Decisions for the summary, the scope, the solution and the assumptions.</p></div></div></div></div></div>
+  <footer class="q"><span class="qm">?</span><q>How do we do it, step by step?</q></footer>
+</section>
+
+<section class="slide" data-sect="Decide" data-step="0" style="--c:var(--disc)">
+  <h2>Lab 3 steps: <span class="grad">compare, choose and defend</span></h2>
+  <div class="body"><div class="brief wtree2"><div style="display:flex;flex-direction:column;gap:26px"><div class="bsteps"><div class="bstep" data-a style="--i:1"><b>1</b><span class="lab2">Fetch</span><span><span class="fp">/365-emails lab 3</span> brings Engineering's estimates</span></div><div class="bstep" data-a style="--i:2"><b>2</b><span class="lab2">Prompt</span><span>Copilot creates <span class="fp">decisions.md</span> and fills in the facts only</span></div><div class="bstep" data-a style="--i:3"><b>3</b><span class="lab2">Decide</span><span>place each option on the impact–effort matrix, and choose your main bet</span></div><div class="bstep" data-a style="--i:4"><b>4</b><span class="lab2">Test</span><span>ask for the strongest evidence against your decisions</span></div><div class="bstep" data-a style="--i:5"><b>5</b><span class="lab2">Answer</span><span>write two sentences to Marketing</span></div><div class="bstep" data-a style="--i:6"><b>6</b><span class="lab2">Save</span><span><span class="fp">/end-session</span> adds your decisions to <span class="fp">context.md</span></span></div></div><div class="done" data-a style="--i:7"><div class="hd"><span class="ib sm" style="--c:var(--meas)"><svg class="ico" style="color:var(--meas)" aria-hidden="true"><use href="#x-check"/></svg></span><div class="kw meas">You are done when</div></div><div class="cut" style="--c:var(--meas)"><div>Every option has a decision and a reason.</div><div>You wrote down the strongest argument against your bet.</div><div>Marketing has an answer.</div></div></div></div><div data-a style="--i:8"><div class="ftree"><div class="lbl2"><svg class="ico" style="color:var(--disc);width:26px;height:26px" aria-hidden="true"><use href="#x-folder"/></svg>Your workspace</div><div class="r root" style="padding-left:0px">pm-workspace /</div><div class="r " style="padding-left:24px">.github/</div><div class="r " style="padding-left:48px">skills/</div><div class="r hl" style="padding-left:72px">365-emails/</div><div class="r hl" style="padding-left:72px">end-session/</div><div class="r " style="padding-left:48px">copilot-instructions.md</div><div class="r " style="padding-left:24px">templates/</div><div class="r " style="padding-left:24px">lab-steps.md</div><div class="r " style="padding-left:24px">from-365/</div><div class="r " style="padding-left:48px">company/</div><div class="r hl" style="padding-left:48px">email and meeting summaries</div><div class="r " style="padding-left:48px">data/</div><div class="r hl" style="padding-left:24px">context.md</div><div class="r " style="padding-left:24px">funnel-split.md</div><div class="r " style="padding-left:24px">feedback-clusters.md</div><div class="r hl" style="padding-left:24px">decisions.md</div><div class="r later" style="padding-left:24px">prd.md</div><div class="r later" style="padding-left:24px">prd-review.md</div></div></div></div></div>
+  <footer class="q"><span class="qm">?</span><q>How do we turn the main bet into a spec the team can build?</q></footer>
+</section>
+
+<section class="slide" data-sect="Draft the PRD" data-step="1" style="--c:var(--def)">
+  <h2>Lab 4 goal: <span class="grad">a spec the team can build without guessing</span></h2>
+  <div class="body"><div class="lab2g lab"><div class="badge" data-a style="--i:1"><svg class="ico" style="color:var(--def);width:110px;height:110px" aria-hidden="true"><use href="#x-flask"/></svg><span class="k">LAB 4</span><span class="min">15 min</span><span class="out">prd.md</span><span class="pil"><small>Pillar</small>Product Requirements</span></div><div style="display:flex;flex-direction:column;gap:22px"><div class="card" data-a style="--i:2;border-top:5px solid var(--green)"><div class="hd"><span class="ib sm" style="--c:var(--green)"><svg class="ico" style="color:var(--green)" aria-hidden="true"><use href="#x-target"/></svg></span><div class="kw green">The business goal</div></div><div class="say">Turn the main bet into a PRD that engineers and coding agents can act on, with a result Nova can measure.</div></div><div class="card" data-a style="--i:3;border-top:5px solid var(--def)"><div class="hd"><span class="ib sm" style="--c:var(--def)"><svg class="ico" style="color:var(--def)" aria-hidden="true"><use href="#x-bulb"/></svg></span><div class="kw" style="color:var(--def)">What you learn</div></div><div class="cut"><div>AI drafts every section. You check it and decide.</div><div>A target needs a number, a date and an owner.</div><div>Non-goals protect the team from extra work.</div></div></div><div class="two"><div class="card" data-a style="--i:4;border-top:5px solid var(--disc)"><div class="hd"><span class="ib sm" style="--c:var(--disc)"><svg class="ico" style="color:var(--disc)" aria-hidden="true"><use href="#x-person"/></svg></span><div class="kw disc">You decide</div></div><p>What is success, what must not get worse, and what will we not do?</p></div><div class="card" data-a style="--i:5;border-top:5px solid var(--def)"><div class="hd"><span class="ib sm" style="--c:var(--def)"><svg class="ico" style="color:var(--def)" aria-hidden="true"><use href="#x-doc"/></svg></span><div class="kw def">What it gives the PRD</div></div><p>The first draft of all 12 sections. You complete metrics and scope.</p></div></div></div></div></div>
+  <footer class="q"><span class="qm">?</span><q>How do we do it, step by step?</q></footer>
+</section>
+
+<section class="slide" data-sect="Draft the PRD" data-step="1" style="--c:var(--def)">
+  <h2>Lab 4 steps: <span class="grad">draft with AI, then make the decisions</span></h2>
+  <div class="body"><div class="brief wtree2"><div style="display:flex;flex-direction:column;gap:26px"><div class="bsteps"><div class="bstep" data-a style="--i:1"><b>1</b><span class="lab2">Fetch</span><span><span class="fp">/365-emails lab 4</span> brings the release options and limits</span></div><div class="bstep" data-a style="--i:2"><b>2</b><span class="lab2">Run</span><span><span class="fp">/draft-prd</span> creates <span class="fp">prd.md</span> and marks what is still open</span></div><div class="bstep" data-a style="--i:3"><b>3</b><span class="lab2">Check</span><span>read sections 2, 4, 5 and 7, and correct what is wrong</span></div><div class="bstep" data-a style="--i:4"><b>4</b><span class="lab2">Decide</span><span>every <span class="fp">[PM TO DECIDE]</span> in sections 4 and 5</span></div><div class="bstep" data-a style="--i:5"><b>5</b><span class="lab2">Save</span><span><span class="fp">/end-session</span> adds your decisions to <span class="fp">context.md</span></span></div></div><div class="done" data-a style="--i:6"><div class="hd"><span class="ib sm" style="--c:var(--meas)"><svg class="ico" style="color:var(--meas)" aria-hidden="true"><use href="#x-check"/></svg></span><div class="kw meas">You are done when</div></div><div class="cut" style="--c:var(--meas)"><div>The outcome has a baseline, a target, a date and an owner.</div><div>The non-goals are yours.</div><div>Failure, rollout and rollback are still open for Lab 5.</div></div></div></div><div data-a style="--i:7"><div class="ftree"><div class="lbl2"><svg class="ico" style="color:var(--disc);width:26px;height:26px" aria-hidden="true"><use href="#x-folder"/></svg>Your workspace</div><div class="r root" style="padding-left:0px">pm-workspace /</div><div class="r " style="padding-left:24px">.github/</div><div class="r " style="padding-left:48px">skills/</div><div class="r hl" style="padding-left:72px">365-emails/</div><div class="r hl" style="padding-left:72px">draft-prd/</div><div class="r hl" style="padding-left:72px">end-session/</div><div class="r " style="padding-left:48px">copilot-instructions.md</div><div class="r hl" style="padding-left:24px">templates/</div><div class="r " style="padding-left:24px">lab-steps.md</div><div class="r " style="padding-left:24px">from-365/</div><div class="r " style="padding-left:48px">company/</div><div class="r hl" style="padding-left:48px">email and meeting summaries</div><div class="r " style="padding-left:48px">data/</div><div class="r hl" style="padding-left:24px">context.md</div><div class="r " style="padding-left:24px">funnel-split.md</div><div class="r " style="padding-left:24px">feedback-clusters.md</div><div class="r " style="padding-left:24px">decisions.md</div><div class="r hl" style="padding-left:24px">prd.md</div><div class="r later" style="padding-left:24px">prd-review.md</div></div></div></div></div>
+  <footer class="q"><span class="qm">?</span><q>Is this PRD safe and ready to build?</q></footer>
+</section>
+
+<section class="slide" data-sect="Critique" data-step="1" style="--c:var(--def)">
+  <h2>Lab 5 goal: <span class="grad">make the PRD safe and ready to build</span></h2>
+  <div class="body"><div class="lab2g lab"><div class="badge" data-a style="--i:1"><svg class="ico" style="color:var(--def);width:110px;height:110px" aria-hidden="true"><use href="#x-flask"/></svg><span class="k">LAB 5</span><span class="min">20 min</span><span class="out">prd-review.md<br>prd.md, approved</span><span class="pil"><small>Pillar</small>Product Requirements</span></div><div style="display:flex;flex-direction:column;gap:22px"><div class="card" data-a style="--i:2;border-top:5px solid var(--green)"><div class="hd"><span class="ib sm" style="--c:var(--green)"><svg class="ico" style="color:var(--green)" aria-hidden="true"><use href="#x-target"/></svg></span><div class="kw green">The business goal</div></div><div class="say">Close the gaps before the code is written, when a change is still cheap.</div></div><div class="card" data-a style="--i:3;border-top:5px solid var(--def)"><div class="hd"><span class="ib sm" style="--c:var(--def)"><svg class="ico" style="color:var(--def)" aria-hidden="true"><use href="#x-bulb"/></svg></span><div class="kw" style="color:var(--def)">What you learn</div></div><div class="cut"><div>AI finds the missing question. People give you the answer.</div><div>Teams can want different things. The PM makes the trade-off.</div><div>Stop when the PRD is ready, not when the AI has no more comments.</div></div></div><div class="two"><div class="card" data-a style="--i:4;border-top:5px solid var(--disc)"><div class="hd"><span class="ib sm" style="--c:var(--disc)"><svg class="ico" style="color:var(--disc)" aria-hidden="true"><use href="#x-person"/></svg></span><div class="kw disc">You decide</div></div><p>How do you solve the conflict between two teams, and is the PRD ready?</p></div><div class="card" data-a style="--i:5;border-top:5px solid var(--def)"><div class="hd"><span class="ib sm" style="--c:var(--def)"><svg class="ico" style="color:var(--def)" aria-hidden="true"><use href="#x-doc"/></svg></span><div class="kw def">What it gives the PRD</div></div><p>Special cases, risks, rollout and rollback, and your approval.</p></div></div></div></div></div>
+  <footer class="q"><span class="qm">?</span><q>How do we do it, step by step?</q></footer>
+</section>
+
+<section class="slide" data-sect="Critique" data-step="1" style="--c:var(--def)">
+  <h2>Lab 5 steps: <span class="grad">critique, ask the teams, decide, revise</span></h2>
+  <div class="body"><div class="brief wtree2"><div style="display:flex;flex-direction:column;gap:26px"><div class="bsteps"><div class="bstep" data-a style="--i:1"><b>1</b><span class="lab2">Run</span><span><span class="fp">/critique-prd</span> creates <span class="fp">prd-review.md</span>. Who did we forget to ask?</span></div><div class="bstep" data-a style="--i:2"><b>2</b><span class="lab2">Fetch</span><span><span class="fp">/365-emails lab 5</span> brings the replies from the teams</span></div><div class="bstep" data-a style="--i:3"><b>3</b><span class="lab2">Decide</span><span>write your decisions in section 5 of <span class="fp">decisions.md</span></span></div><div class="bstep" data-a style="--i:4"><b>4</b><span class="lab2">Run</span><span><span class="fp">/revise-prd</span> applies only what you decided</span></div><div class="bstep" data-a style="--i:5"><b>5</b><span class="lab2">Swap</span><span>defend your PRD to a partner</span></div><div class="bstep" data-a style="--i:6"><b>6</b><span class="lab2">Approve</span><span>check the approval boxes yourself, then <span class="fp">/end-session</span></span></div></div><div class="done" data-a style="--i:7"><div class="hd"><span class="ib sm" style="--c:var(--meas)"><svg class="ico" style="color:var(--meas)" aria-hidden="true"><use href="#x-check"/></svg></span><div class="kw meas">You are done when</div></div><div class="cut" style="--c:var(--meas)"><div>Each team's concern has a decision.</div><div>No open question blocks the build.</div><div>You can defend every decision.</div></div></div></div><div data-a style="--i:8"><div class="ftree"><div class="lbl2"><svg class="ico" style="color:var(--disc);width:26px;height:26px" aria-hidden="true"><use href="#x-folder"/></svg>Your workspace</div><div class="r root" style="padding-left:0px">pm-workspace /</div><div class="r " style="padding-left:24px">.github/</div><div class="r " style="padding-left:48px">skills/</div><div class="r hl" style="padding-left:72px">365-emails/</div><div class="r hl" style="padding-left:72px">critique-prd/</div><div class="r hl" style="padding-left:72px">revise-prd/</div><div class="r hl" style="padding-left:72px">end-session/</div><div class="r " style="padding-left:48px">copilot-instructions.md</div><div class="r " style="padding-left:24px">templates/</div><div class="r " style="padding-left:24px">lab-steps.md</div><div class="r " style="padding-left:24px">from-365/</div><div class="r " style="padding-left:48px">company/</div><div class="r hl" style="padding-left:48px">email and meeting summaries</div><div class="r " style="padding-left:48px">data/</div><div class="r hl" style="padding-left:24px">context.md</div><div class="r " style="padding-left:24px">funnel-split.md</div><div class="r " style="padding-left:24px">feedback-clusters.md</div><div class="r hl" style="padding-left:24px">decisions.md</div><div class="r hl" style="padding-left:24px">prd.md</div><div class="r hl" style="padding-left:24px">prd-review.md</div></div></div></div></div>
+  <footer class="q"><span class="qm">?</span><q>What did you change in the AI's draft, and why?</q></footer>
+</section>
+
+</div>
+
+<script>
+(function(){
+var stage=document.getElementById('stage'), slides=[].slice.call(document.querySelectorAll('.slide')),
+    bar=document.getElementById('progress'), cur=-1,
+    LOGO='https://cdn.jsdelivr.net/gh/am-consultingai/am-assets@v3/logo/am-logo-white-600.png';
+var reduce=/static/.test(location.search); if(reduce) document.documentElement.classList.add('static');
+
+/* ── frame: logo, the five loop steps, section name and slide number ── */
+var STEPS=[['disc','--disc','Discover'],['def','--def','Define'],['brk','--brk','Break down'],['seq','--seq','Sequence'],['meas','--meas','Measure']];
+slides.forEach(function(s,i){
+  if(!s.dataset.sect || s.classList.contains('open')) return;
+  var on=s.dataset.step!=null?+s.dataset.step:-1, html='';
+  STEPS.forEach(function(st,k){
+    if(k) html+='<i class="ln"></i>';
+    html+='<span class="st'+(k===on?' on':'')+'" style="--c:var('+st[1]+')"><svg><use href="#i-'+st[0]+'"/></svg>'+st[2]+'</span>' });
+  var top=document.createElement('div'); top.className='top';
+  top.innerHTML='<img src="'+LOGO+'" alt="AM Consulting"><div class="steps">'+html+'</div><div class="sect">'+s.dataset.sect+'<span class="n">'+(i+1)+' / '+slides.length+'</span></div>';
+  s.insertBefore(top,s.firstChild);
+});
+
+/* ── scale the 1920×1080 stage ── */
+function fit(){ stage.style.setProperty('--scale',Math.min(innerWidth/1920,innerHeight/1080)) }
+addEventListener('resize',fit); fit();
+
+/* ── navigation ── */
+function go(n){ n=Math.max(0,Math.min(slides.length-1,n)); if(n===cur) return;
+  if(cur>=0) slides[cur].classList.remove('on'); cur=n; var s=slides[cur]; void s.offsetWidth; s.classList.add('on');
+  bar.style.width=((cur+1)/slides.length*100)+'%'; history.replaceState(null,'','#'+(cur+1)) }
+addEventListener('keydown',function(e){ var k=e.key;
+  if(k==='ArrowRight'||k==='PageDown'||k===' '||k==='ArrowDown'){ e.preventDefault(); go(cur+1) }
+  else if(k==='ArrowLeft'||k==='PageUp'||k==='ArrowUp'){ e.preventDefault(); go(cur-1) }
+  else if(k==='Home') go(0); else if(k==='End') go(slides.length-1);
+  else if(k==='f'||k==='F'){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen() } });
+stage.addEventListener('click',function(e){ if(e.target.closest('a,button')) return; go(cur+(e.clientX<innerWidth/3?-1:1)) });
+var tx=null; addEventListener('touchstart',function(e){ tx=e.touches[0].clientX },{passive:true});
+addEventListener('touchend',function(e){ if(tx===null) return; var dx=e.changedTouches[0].clientX-tx; if(Math.abs(dx)>50) go(cur+(dx<0?1:-1)); tx=null });
+var h=parseInt((location.hash||'').slice(1),10); go(h>0?h-1:0);
+})();
+</script>
+</body>
+</html>

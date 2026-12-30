@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI for Product Managers · Workshop materials</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/am-consultingai/am-assets@v3/brand.css">
+<link rel="icon" href="https://cdn.jsdelivr.net/gh/am-consultingai/am-assets@v3/logo/favicon/favicon.svg" type="image/svg+xml">
+<style>
+body{margin:0;background:#0a0f1a;color:#e2e8f0;font-family:Inter,system-ui,sans-serif;line-height:1.5}
+main{max-width:1040px;margin:0 auto;padding:48px 24px 72px}
+.logo{height:56px;width:auto;display:block;margin-bottom:40px}
+h1,h2{font-family:"Space Grotesk",sans-serif;line-height:1.15;color:#f8fafc}
+h1{font-size:clamp(34px,6vw,56px);margin:0 0 12px}h2{font-size:28px;margin:0 0 8px}
+p{margin:0 0 14px;color:#b9c4d3}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px;margin:36px 0 20px}
+.box{background:#111a2c;border:1px solid rgba(148,163,184,.22);border-top:4px solid var(--c);border-radius:18px;padding:26px 28px}
+a.box{display:block;text-decoration:none}a.box:hover,a.box:focus-visible{border-color:var(--c);outline:none}
+.go{color:var(--c);font-weight:600;margin:0}
+h3{font-size:17px;margin:22px 0 8px;color:#f8fafc}
+.cmd{display:flex;gap:12px;align-items:flex-start;background:#08101d;border:1px solid rgba(148,163,184,.3);border-radius:12px;padding:14px}
+.cmd code{flex:1;min-width:0;font:15px/1.6 "JetBrains Mono",monospace;color:#cfe8ff;overflow-wrap:anywhere}
+button{flex:none;font:600 14px Inter,sans-serif;color:#0a0f1a;background:#22d3ee;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+ol{padding-left:20px;color:#b9c4d3}li{margin:6px 0}ol code{color:#cfe8ff}
+.kit a{color:#22d3ee}
+</style>
+</head>
+<body><main>
+<img class="logo" src="https://cdn.jsdelivr.net/gh/am-consultingai/am-assets@v3/logo/am-logo-white-600.png" alt="AM Consulting">
+<h1>AI for Product Managers</h1>
+<p>AI drafts. You decide. The slides and the lab kit for Day 1.</p>
+<div class="grid">
+<a class="box" href="day1-v2/" style="--c:#22d3ee"><h2>Lab slides</h2><p>The short version: the case, the tools and the five labs. It matches the lab kit below.</p><p class="go">Open the slides</p></a>
+<a class="box" href="day1/" style="--c:#fbbf24"><h2>Full slides</h2><p>The longer version, with the theory for each topic. Its labs are from an earlier kit.</p><p class="go">Open the slides</p></a>
+</div>
+<section class="box kit" style="--c:#34d399">
+<h2>Lab kit</h2><p>One command downloads the kit to a folder named <b>pm-workshop</b> in your home folder.</p>
+<h3>Mac (Terminal)</h3>
+<div class="cmd"><code>cd ~ &amp;&amp; curl -fsSL https://am-consultingai.github.io/ai-for-product-managers/pm-workshop.tar.gz | tar -xz</code><button type="button">Copy</button></div>
+<h3>Windows (PowerShell)</h3>
+<div class="cmd"><code>cd ~; curl.exe -fsSL -o pm-workshop.tar.gz https://am-consultingai.github.io/ai-for-product-managers/pm-workshop.tar.gz; tar -xzf pm-workshop.tar.gz</code><button type="button">Copy</button></div>
+<p style="margin-top:16px">Is the command blocked? <a href="pm-workshop.zip">Download the ZIP file</a> and unzip it.</p>
+<h3>Then</h3>
+<ol><li>In VS Code, open the folder <code>pm-workshop/pm-workspace</code>.</li><li>Open Copilot Chat and choose <b>Agent</b>.</li><li>Follow <code>lab-steps.md</code>. For the same steps with example answers, use <code>run-labs.md</code>, one folder up.</li></ol>
+</section>
+<p style="margin-top:28px;font-size:14px">Nova Mobile is a made-up company. All its people, numbers and messages are fictional.</p>
+</main>
+<script>
+document.querySelectorAll('.cmd button').forEach(function(b){b.addEventListener('click',function(){
+  navigator.clipboard.writeText(b.previousElementSibling.textContent).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)})})});
+</script>
+</body></html>

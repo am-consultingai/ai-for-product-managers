@@ -1,0 +1,7 @@
+period,platform,os_version,started,passed_price_screen,passed_code_screen,completed
+before,iPhone,all,10000,9000,7200,6000
+after,iPhone,all,10000,9000,8550,7190
+before,Android,12-13,2000,1800,1440,1200
+before,Android,other,8000,7200,5760,4800
+after,Android,12-13,2000,1800,1188,543
+after,Android,other,8000,7200,4752,3960

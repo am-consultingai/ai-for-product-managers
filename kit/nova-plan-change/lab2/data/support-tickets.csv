@@ -1,0 +1,31 @@
+ticket_id,week,platform,os_version,text
+T-4101,3,Android,14,The code came by SMS but I had to leave the app to copy it. When I came back I was on the home screen again.
+T-4102,2,Android,13,App closed the moment I pressed confirm. Tried three times.
+T-4103,4,iPhone,17,Changed my plan while waiting for coffee. Nice.
+T-4104,6,Android,12,Pressed confirm and the app crashed. I called and changed it with an agent.
+T-4105,1,Android,14,Code never arrived. I asked for a new one and it worked after two minutes.
+T-4106,1,Android,15,I switched to messages to get the code and the app logged me out of the flow.
+T-4107,5,Android,14,Went to read the SMS and when I came back my plan was not selected anymore.
+T-4108,1,Android,14,I asked for the code three times. It never came.
+T-4109,3,Android,13,App crashes on the last step every time.
+T-4110,5,Android,11,Lost my place after getting the code. Started again from the beginning.
+T-4111,1,iPhone,17,"Smooth change, took 30 seconds. Thanks."
+T-4112,5,Android,14,"Couldn't find the code fast enough, it expired."
+T-4113,2,Android,15,"Had to copy the code from SMS, the app did not keep my selection."
+T-4114,1,iPhone,18,Where can I see my old invoices in the app?
+T-4115,1,Android,12,Confirm button closes the app.
+T-4116,4,Android,14,The code step is confusing. I left and came back and had to choose the plan again.
+T-4117,4,Android,12,The app shuts down when I confirm the new plan.
+T-4118,1,iPhone,17,"Code filled in automatically, very easy."
+T-4119,2,Android,13,Crash at confirmation. Galaxy phone.
+T-4120,1,Android,15,"SMS took a while, I gave up and called."
+T-4121,5,Android,14,I want to upgrade but the app keeps sending me back to the start after the code.
+T-4122,4,iPhone,18,Can I change the plan for my daughter's line from my own app?
+T-4123,1,Android,14,Code arrived but I had to switch apps. Lost everything I selected.
+T-4124,5,Android,11,Too many steps now.
+T-4125,1,Android,12,App force-closed when I tapped confirm.
+T-4126,2,iPhone,17,Easy and quick.
+T-4127,6,Android,15,"Got the code, went back to the app, page reloaded."
+T-4128,6,Android,14,I typed the code wrong twice because I had to remember it from the SMS.
+T-4129,5,Android,13,Crash on confirm. Please fix.
+T-4130,1,Android,14,Leaving the app to get the code is a pain.
