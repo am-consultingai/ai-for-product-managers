@@ -3,6 +3,7 @@
 - **All materials:** https://am-consultingai.github.io/ai-for-product-managers/
 - **Lab slides (latest):** https://am-consultingai.github.io/ai-for-product-managers/day1-v2/
 - **Full slides:** https://am-consultingai.github.io/ai-for-product-managers/day1/
+- **Full lab instructions, with example answers:** [kit/run-labs.md](kit/run-labs.md)
 
 ## Download the lab kit
 
